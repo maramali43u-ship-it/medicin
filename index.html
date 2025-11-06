@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عالم الأدويّة – الصيدليّة الأفتراضيّة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- شريط التحميل -->
+    <div class="loader-container" id="loader">
+        <div class="loader">
+            <div class="pill-shape"></div>
+            <div class="cross"></div>
+        </div>
+        <p>جاري تحميل الصيدلية...</p>
+    </div>
+
+    <!-- الهيدر -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <!-- زر السابق -->
+                <button class="back-btn" id="backBtn" onclick="goBack()" style="display: none;">
+                    <i class="fas fa-arrow-right"></i>
+                    <span>السابق</span>
+                </button>
+                
+                <div class="logo">
+                    <i class="fas fa-pills"></i>
+                    <h1>الصيدليّة الأفتراضيّة</h1>
+                </div>
+                
+                <div class="header-center">
+                    <div class="user-info" id="userInfo" style="display: none;">
+                        <div class="user-avatar" onclick="goToAccount()">
+                            <i class="fas fa-user-md"></i>
+                            <div class="user-details">
+                                <span id="userName"></span>
+                                <span id="userProfession"></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="ابحث عن دواء...">
+                        <button onclick="searchDrug()"><i class="fas fa-search"></i></button>
+                    </div>
+                </div>
+                
+                <div class="header-actions">
+                    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="menu-toggle" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- القائمة الجانبية -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-content">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-pills"></i>
+                    <h2>الصيدلية</h2>
+                </div>
+                <button class="close-btn" onclick="toggleSidebar()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="user-section" id="sidebarUser" style="display: none;">
+                <div class="user-card">
+                    <div class="user-avatar-large">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <div class="user-info-sidebar">
+                        <h3 id="sidebarUserName"></h3>
+                        <p id="sidebarUserProfession"></p>
+                    </div>
+                </div>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li class="menu-item">
+                    <a href="#" onclick="showPage('home')" class="menu-link" data-page="home">
+                        <i class="fas fa-home"></i>
+                        <span>الصفحة الرئيسية</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" onclick="showDrugs('skin')" class="menu-link" data-page="drugs">
+                        <i class="fas fa-hand-holding-medical"></i>
+                        <span>الأدوية الجلدية</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" onclick="showDrugs('digestive')" class="menu-link" data-page="drugs">
+                        <i class="fas fa-stomach"></i>
+                        <span>الادوية الهضمية</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" onclick="showDrugs('painkiller')" class="menu-link" data-page="drugs">
+                        <i class="fas fa-tablets"></i>
+                        <span>الادوية المسكنة</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" onclick="showPage('myDrug')" class="menu-link" data-page="myDrug">
+                        <i class="fas fa-prescription"></i>
+                        <span>دوائي الخاص</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" onclick="showPage('favorites')" class="menu-link" data-page="favorites">
+                        <i class="fas fa-heart"></i>
+                        <span>المفضلة</span>
+                        <span class="badge" id="favoritesBadge" style="display: none;">0</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" onclick="showPage('about')" class="menu-link" data-page="about">
+                        <i class="fas fa-info-circle"></i>
+                        <span>حول التطبيق</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#" onclick="showPage('account')" class="menu-link" data-page="account">
+                        <i class="fas fa-user-circle"></i>
+                        <span>حسابي</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="sidebar-footer">
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>تسجيل الخروج</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="main-content">
+        <!-- صفحة تسجيل الدخول -->
+        <section id="loginPage" class="page active">
+            <div class="login-container">
+                <div class="login-form">
+                    <div class="login-header">
+                        <i class="fas fa-user-md"></i>
+                        <h2>مرحباً بك في الصيدلية الأفتراضيّة</h2>
+                        <p>الرجاء إدخال معلوماتك للدخول</p>
+                    </div>
+                    
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label for="fullName">الاسم الكامل</label>
+                            <input type="text" id="fullName" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="profession">المهنة</label>
+                            <select id="profession" required>
+                                <option value="">اختر مهنتك</option>
+                                <option value="طالب صيدلة">طالب صيدلة</option>
+                                <option value="طالب طب">طالب طب</option>
+                                <option value="صيدلاني">صيدلاني</option>
+                                <option value="طبيب">طبيب</option>
+                                <option value="زائر عام">زائر عام</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-sign-in-alt"></i>
+                            دخول إلى الموقع
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- الصفحة الرئيسية -->
+        <section id="homePage" class="page">
+            <div class="container">
+                <div class="welcome-section">
+                    <h2>مرحباً بك في عالم الأدويّة</h2>
+                    <p>مصدرك الموثوق للمعلومات الدوائية الشاملة</p>
+                </div>
+                
+                <div class="cards-container">
+                    <div class="drug-card" onclick="showDrugs('painkiller')">
+                        <div class="card-icon">
+                            <i class="fas fa-tablets"></i>
+                        </div>
+                        <h3>الأدوية المسكنة</h3>
+                        <p>مجموعة متنوعة من مسكنات الألم وخافضات الحرارة</p>
+                        <div class="card-stats">
+                            <span>15 دواء</span>
+                        </div>
+                    </div>
+                    
+                    <div class="drug-card" onclick="showDrugs('digestive')">
+                        <div class="card-icon">
+                            <i class="fas fa-stomach"></i>
+                        </div>
+                        <h3>الأدوية الهضمية</h3>
+                        <p>علاجات لمشاكل الجهاز الهضمي والقولون</p>
+                        <div class="card-stats">
+                            <span>15 دواء</span>
+                        </div>
+                    </div>
+                    
+                    <div class="drug-card" onclick="showDrugs('skin')">
+                        <div class="card-icon">
+                            <i class="fas fa-hand-holding-medical"></i>
+                        </div>
+                        <h3>الأدوية الجلدية</h3>
+                        <p>علاجات للأمراض الجلدية والحساسية</p>
+                        <div class="card-stats">
+                            <span>15 دواء</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <i class="fas fa-star"></i>
+                        <div class="stat-content">
+                            <h3>تقييم الموقع</h3>
+                            <div class="rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                                <span>4.8/5.0</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <i class="fas fa-users"></i>
+                        <div class="stat-content">
+                            <h3>عدد الزوار</h3>
+                            <span class="stat-number">15,742</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <i class="fas fa-pills"></i>
+                        <div class="stat-content">
+                            <h3>عدد الأدوية</h3>
+                            <span class="stat-number">65</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة عرض الأدوية -->
+        <section id="drugsPage" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2 id="categoryTitle">الأدوية</h2>
+                    <div class="filter-options">
+                        <select id="sortSelect" onchange="sortDrugs()">
+                            <option value="name">ترتيب حسب الاسم</option>
+                            <option value="price">ترتيب حسب السعر</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="drugs-grid" id="drugsGrid">
+                    <!-- سيتم إضافة الأدوية هنا ديناميكياً -->
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة تفاصيل الدواء -->
+        <section id="drugDetailPage" class="page">
+            <div class="container">
+                <div class="drug-detail-container" id="drugDetailContainer">
+                    <!-- سيتم إضافة تفاصيل الدواء هنا ديناميكياً -->
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة دوائي الخاص -->
+        <section id="myDrugPage" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2>دوائي الخاص</h2>
+                    <p>أجب عن الأسئلة التالية للحصول على الدواء المناسب</p>
+                </div>
+                
+                <div class="questionnaire-form">
+                    <form id="questionnaireForm">
+                        <div class="form-group">
+                            <label for="drugType">نوع الدواء الذي تريده</label>
+                            <select id="drugType" required onchange="updateSymptoms()">
+                                <option value="">اختر النوع</option>
+                                <option value="skin">جلدي</option>
+                                <option value="digestive">هضمي</option>
+                                <option value="painkiller">مسكن آلام</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="age">العمر</label>
+                            <input type="number" id="age" min="1" max="120" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>الجنس</label>
+                            <div class="radio-group">
+                                <label><input type="radio" name="gender" value="ذكر" required> ذكر</label>
+                                <label><input type="radio" name="gender" value="أنثى" required> أنثى</label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>هل تعاني من الضغط؟</label>
+                            <div class="radio-group">
+                                <label><input type="radio" name="pressure" value="نعم" required> نعم</label>
+                                <label><input type="radio" name="pressure" value="لا" required> لا</label>
+                                <label><input type="radio" name="pressure" value="لم اتفحص نفسي" required> لم اتفحص نفسي</label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>هل تعاني من الربو؟</label>
+                            <div class="radio-group">
+                                <label><input type="radio" name="asthma" value="نعم" required> نعم</label>
+                                <label><input type="radio" name="asthma" value="لا" required> لا</label>
+                                <label><input type="radio" name="asthma" value="لم اتفحص نفسي" required> لم اتفحص نفسي</label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>هل تعاني من السكري؟</label>
+                            <div class="radio-group">
+                                <label><input type="radio" name="diabetes" value="نعم" required> نعم</label>
+                                <label><input type="radio" name="diabetes" value="لا" required> لا</label>
+                                <label><input type="radio" name="diabetes" value="لم اتفحص نفسي" required> لم اتفحص نفسي</label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>هل تعاني من فقر الدم؟</label>
+                            <div class="radio-group">
+                                <label><input type="radio" name="anemia" value="نعم" required> نعم</label>
+                                <label><input type="radio" name="anemia" value="لا" required> لا</label>
+                                <label><input type="radio" name="anemia" value="لم اتفحص نفسي" required> لم اتفحص نفسي</label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>هل تعاني من امراض هرمونية؟</label>
+                            <div class="radio-group">
+                                <label><input type="radio" name="hormonal" value="نعم" required> نعم</label>
+                                <label><input type="radio" name="hormonal" value="لا" required> لا</label>
+                                <label><input type="radio" name="hormonal" value="لم اتفحص نفسي" required> لم اتفحص نفسي</label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="symptom">ما العرض الذي تريد أن تعالجه؟</label>
+                            <select id="symptom" required>
+                                <option value="">اختر العرض</option>
+                                <!-- سيتم ملء الخيارات ديناميكياً -->
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i> البحث عن الدواء
+                        </button>
+                    </form>
+                    
+                    <div id="recommendedDrug" class="recommended-drug" style="display: none;">
+                        <!-- سيتم عرض الدواء الموصى به هنا -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة المفضلة -->
+        <section id="favoritesPage" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2>الأدوية المفضلة</h2>
+                    <p>قائمة الأدوية التي حفظتها</p>
+                </div>
+                
+                <div class="drugs-grid" id="favoritesGrid">
+                    <!-- سيتم عرض الأدوية المفضلة هنا -->
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة حول التطبيق -->
+        <section id="aboutPage" class="page">
+            <div class="container">
+                <div class="about-content">
+                    <h2>حول التطبيق</h2>
+                    <p>عالم الأدويّة – الصيدليّة الأفتراضيّة هو تطبيق شامل يوفر معلومات موثوقة عن الأدوية المختلفة، مصمم لمساعدة المرضى ومقدمي الرعاية الصحية على اتخاذ قرارات مستنيرة.</p>
+                    
+                    <div class="features">
+                        <h3>المميزات الرئيسية:</h3>
+                        <ul>
+                            <li><i class="fas fa-check"></i> قاعدة بيانات شاملة للأدوية</li>
+                            <li><i class="fas fa-check"></i> معلومات مفصلة عن كل دواء</li>
+                            <li><i class="fas fa-check"></i> نظام توصيات ذكي للأدوية</li>
+                            <li><i class="fas fa-check"></i> قائمة مفضلة شخصية</li>
+                            <li><i class="fas fa-check"></i> واجهة سهلة الاستخدام</li>
+                            <li><i class="fas fa-check"></i> متوافق مع جميع الأجهزة</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="contact">
+                        <h3>تواصل معنا:</h3>
+                        <p><i class="fas fa-envelope"></i> البريد الإلكتروني: info@pharmacy-world.com</p>
+                        <p><i class="fas fa-phone"></i> الهاتف: +963 11 123 4567</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة حسابي -->
+        <section id="accountPage" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2>حسابي</h2>
+                    <p>معلوماتك الشخصية</p>
+                </div>
+                
+                <div class="account-form">
+                    <form id="accountForm">
+                        <div class="form-group">
+                            <label for="accountName">الاسم الكامل</label>
+                            <input type="text" id="accountName" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="accountProfession">المهنة</label>
+                            <select id="accountProfession" required onchange="handleProfessionChange()">
+                                <option value="طالب صيدلة">طالب صيدلة</option>
+                                <option value="طالب طب">طالب طب</option>
+                                <option value="صيدلاني">صيدلاني</option>
+                                <option value="طبيب">طبيب</option>
+                                <option value="زائر عام">زائر عام</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="accountAge">العمر</label>
+                            <input type="number" id="accountAge" min="1" max="120">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>الجنس</label>
+                            <div class="radio-group">
+                                <label><input type="radio" name="accountGender" value="ذكر"> ذكر</label>
+                                <label><input type="radio" name="accountGender" value="أنثى"> أنثى</label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group" id="yearGroup" style="display: none;">
+                            <label for="collegeYear">السنة في الكلية</label>
+                            <select id="collegeYear">
+                                <option value="السنة الأولى">السنة الأولى</option>
+                                <option value="السنة الثانية">السنة الثانية</option>
+                                <option value="السنة الثالثة">السنة الثالثة</option>
+                                <option value="السنة الرابعة">السنة الرابعة</option>
+                                <option value="السنة الخامسة">السنة الخامسة</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> حفظ التغييرات
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- الفوتر -->
+    <footer class="footer">
+        <div class="container">
+            <p>جميع الحقوق محفوظة – YOULLA AL ABDALLA &copy; 2023</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
